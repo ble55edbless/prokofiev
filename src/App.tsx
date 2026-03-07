@@ -1,62 +1,10 @@
-import { useState, useEffect, useMemo, useRef, ReactNode } from 'react';
+import { useState, useEffect, useMemo, useRef } from 'react';
 import { Routes, Route, Link, useLocation, useNavigate } from 'react-router-dom';
 import Fuse from 'fuse.js';
-import { motion, useScroll, AnimatePresence, useMotionValue, useSpring } from 'framer-motion';
+import { motion, useScroll, AnimatePresence } from 'framer-motion';
 import { MapPin, Clock, MagnifyingGlass, Coffee, CaretUp, Phone, List, X } from '@phosphor-icons/react';
 import { fetchMenuData, MenuItem } from './utils/api';
 import { cn } from './utils/cn';
-
-function MagneticButton({
-  children,
-  className,
-  onClick,
-  ...props
-}: {
-  children: ReactNode;
-  className?: string;
-  onClick?: () => void;
-  [key: string]: any;
-}) {
-  const ref = useRef<HTMLButtonElement>(null);
-  const x = useMotionValue(0);
-  const y = useMotionValue(0);
-
-  const springConfig = { damping: 15, stiffness: 150, mass: 0.1 };
-  const springX = useSpring(x, springConfig);
-  const springY = useSpring(y, springConfig);
-
-  const handleMouseMove = (e: React.MouseEvent<HTMLButtonElement>) => {
-    if (!ref.current) return;
-    const { left, top, width, height } = ref.current.getBoundingClientRect();
-    const centerX = left + width / 2;
-    const centerY = top + height / 2;
-    
-    // Magnetic pull distance
-    x.set((e.clientX - centerX) * 0.3);
-    y.set((e.clientY - centerY) * 0.3);
-  };
-
-  const handleMouseLeave = () => {
-    x.set(0);
-    y.set(0);
-  };
-
-  return (
-    <motion.button
-      ref={ref}
-      onMouseMove={handleMouseMove}
-      onMouseLeave={handleMouseLeave}
-      onClick={onClick}
-      style={{ x: springX, y: springY }}
-      whileHover={{ scale: 1.05 }}
-      whileTap={{ scale: 0.95 }}
-      className={className}
-      {...props}
-    >
-      {children}
-    </motion.button>
-  );
-}
 
 function Navbar() {
   const { scrollY } = useScroll();
@@ -124,23 +72,19 @@ function Navbar() {
                 ].map((item) => {
                   const isActive = location.pathname === item.path;
                   return (
-                    <Link
-                      key={item.path}
-                      to={item.path}
-                    >
-                      <motion.div
-                        whileHover={{ scale: 1.05 }}
-                        whileTap={{ scale: 0.95 }}
+                    <motion.div key={item.path} whileHover={{ scale: 1.05, y: -2 }} whileTap={{ scale: 0.95 }}>
+                      <Link
+                        to={item.path}
                         className={cn(
-                          "px-6 py-2 rounded-full text-sm font-medium transition-colors",
+                          "px-6 py-2 rounded-full text-sm font-medium transition-colors block",
                           isActive 
-                            ? "bg-zinc-950 text-white shadow-[0_2px_10px_-4px_rgba(0,0,0,0.2)]" 
-                            : "text-zinc-600 hover:text-zinc-950 hover:bg-black/5"
+                            ? "bg-zinc-950 text-white shadow-md hover:bg-zinc-800" 
+                            : "text-zinc-600 hover:text-zinc-950 hover:bg-zinc-100"
                         )}
                       >
                         {item.name}
-                      </motion.div>
-                    </Link>
+                      </Link>
+                    </motion.div>
                   );
                 })}
               </motion.div>
@@ -183,15 +127,16 @@ function Navbar() {
                     key={item.path}
                     initial={{ opacity: 0, y: 20 }}
                     animate={{ opacity: 1, y: 0 }}
-                    transition={{ delay: 0.1 + i * 0.1 }}
+                    whileHover={{ scale: 1.05 }}
                     whileTap={{ scale: 0.95 }}
+                    transition={{ delay: 0.1 + i * 0.1 }}
                     className="w-full"
                   >
                     <Link
                       to={item.path}
                       className={cn(
                         "block w-full py-4 text-4xl md:text-5xl font-bold tracking-tight transition-colors rounded-3xl",
-                        isActive ? "text-[#E44136] bg-[#E44136]/5" : "text-zinc-950 hover:bg-zinc-50"
+                        isActive ? "text-[#E44136] bg-[#E44136]/5" : "text-zinc-950 hover:bg-zinc-50 hover:shadow-sm"
                       )}
                     >
                       {item.name}
@@ -253,17 +198,16 @@ function Hero() {
             Авторский кофе, свежая выпечка и атмосфера, в которую хочется возвращаться. Мы создаем пространство для ваших лучших моментов.
           </p>
 
-          <div className="flex flex-wrap items-center gap-4 mt-4 md:mt-6">
-            <MagneticButton
+          <div className="flex flex-wrap items-center gap-4 mt-4 md:mt-6 relative z-20">
+            <motion.button
+              whileHover={{ scale: 1.05, y: -4 }}
+              whileTap={{ scale: 0.95 }}
               onClick={() => navigate('/menu')}
-              className="w-full sm:w-auto px-8 py-4 bg-zinc-950 text-white rounded-full font-medium transition-all shadow-xl shadow-zinc-950/20 flex items-center justify-center gap-2 relative overflow-hidden group"
+              className="w-full sm:w-auto px-8 py-4 bg-zinc-950 text-white rounded-full font-medium transition-colors hover:bg-zinc-800 shadow-xl shadow-zinc-950/20 flex items-center justify-center gap-2"
             >
-              <span className="relative z-10 flex items-center gap-2">
-                Смотреть меню
-                <Coffee weight="bold" />
-              </span>
-              <div className="absolute inset-0 bg-white/20 translate-y-full group-hover:translate-y-0 transition-transform duration-300 ease-out rounded-full" />
-            </MagneticButton>
+              Смотреть меню
+              <Coffee weight="bold" />
+            </motion.button>
           </div>
         </motion.div>
 
@@ -361,7 +305,7 @@ function MenuPage() {
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               onFocus={() => setIsSearchFocused(true)}
-              className="w-full pl-12 pr-4 py-4 rounded-full bg-zinc-50 border border-zinc-200 focus:outline-none focus:ring-2 focus:ring-[#E44136]/20 focus:border-[#E44136] transition-all select-auto"
+              className="w-full pl-12 pr-4 py-4 rounded-full bg-zinc-50 border border-zinc-200 focus:outline-none focus:ring-2 focus:ring-[#E44136]/20 focus:border-[#E44136] transition-all"
             />
             
             <AnimatePresence>
@@ -376,16 +320,18 @@ function MenuPage() {
                   <ul className="py-2">
                     {suggestions.map((suggestion, idx) => (
                       <li key={idx}>
-                        <button
+                        <motion.button
+                          whileHover={{ x: 5, backgroundColor: '#f4f4f5' }}
+                          whileTap={{ scale: 0.98 }}
                           onClick={() => {
                             setSearch(suggestion);
                             setIsSearchFocused(false);
                           }}
-                          className="w-full text-left px-5 py-3 hover:bg-zinc-50 hover:pl-6 text-zinc-950 text-sm font-medium transition-all duration-300 flex items-center gap-3 relative"
+                          className="w-full text-left px-5 py-3 text-zinc-950 text-sm font-medium transition-colors flex items-center gap-3"
                         >
                           <MagnifyingGlass className="text-zinc-400" size={16} />
                           {suggestion}
-                        </button>
+                        </motion.button>
                       </li>
                     ))}
                   </ul>
@@ -396,18 +342,18 @@ function MenuPage() {
         </div>
 
         {/* Section Tabs */}
-        <div className="flex overflow-x-auto pb-4 mb-16 scrollbar-hide gap-3 w-full justify-start md:justify-center px-2">
+        <div className="flex overflow-x-auto pb-4 mb-16 scrollbar-hide gap-3 w-full justify-start md:justify-center px-2 z-20 relative">
           {sections.map(section => (
             <motion.button
-              key={section}
               whileHover={{ scale: 1.05 }}
               whileTap={{ scale: 0.95 }}
+              key={section}
               onClick={() => setActiveSection(section)}
               className={cn(
-                "px-6 py-3 rounded-full whitespace-nowrap text-sm font-medium transition-all duration-300 shrink-0",
+                "px-6 py-3 rounded-full whitespace-nowrap text-sm font-medium transition-colors shrink-0",
                 activeSection === section 
-                  ? "bg-zinc-950 text-white shadow-md" 
-                  : "bg-zinc-50 text-zinc-600 hover:bg-zinc-100 hover:text-zinc-950 border border-zinc-200/50 hover:shadow-sm"
+                  ? "bg-zinc-950 text-white shadow-md hover:bg-zinc-800" 
+                  : "bg-zinc-50 text-zinc-600 hover:bg-zinc-200 border border-zinc-200/50 hover:shadow-sm"
               )}
             >
               {section}
@@ -450,10 +396,10 @@ function MenuPage() {
                       <motion.div
                         key={item.id}
                         initial={{ opacity: 0, scale: 0.95 }}
-                        whileInView={{ opacity: 1, scale: 1 }}
+                        whileInView={{ opacity: 1, scale: 1, transition: { duration: 0.4, delay: itemIdx * 0.05 } }}
+                        whileHover={{ y: -5, scale: 1.02, transition: { duration: 0.2 } }}
                         viewport={{ once: true }}
-                        transition={{ duration: 0.4, delay: itemIdx * 0.05 }}
-                        className="group p-5 sm:p-6 md:p-8 rounded-[2rem] md:rounded-[2.5rem] bg-white border border-slate-200/50 hover:border-zinc-300 transition-all duration-300 diffusion-shadow flex flex-col justify-between h-full"
+                        className="group p-5 sm:p-6 md:p-8 rounded-[2rem] md:rounded-[2.5rem] bg-white border border-slate-200/50 hover:border-zinc-300 hover:shadow-xl hover:shadow-zinc-950/5 transition-all duration-300 diffusion-shadow flex flex-col justify-between h-full"
                       >
                         <div className="flex gap-4 sm:gap-5 items-start">
                           {item.photo && (
@@ -508,18 +454,21 @@ function ContactsPage() {
           
           <div className="flex flex-col gap-8 md:gap-10">
             <div className="flex items-start gap-6 group">
-              <div className="w-16 h-16 rounded-full bg-white/5 border border-white/10 flex items-center justify-center shrink-0 group-hover:bg-white/10 group-hover:scale-105 transition-all duration-300">
+              <motion.div 
+                whileHover={{ scale: 1.1, rotate: 5 }} 
+                className="w-16 h-16 rounded-full bg-white/5 border border-white/10 flex items-center justify-center shrink-0 hover:bg-white/10 transition-colors"
+              >
                 <MapPin size={24} className="text-zinc-300" />
-              </div>
+              </motion.div>
               <div className="pt-2">
                 <h4 className="text-xs uppercase tracking-widest text-zinc-500 mb-2 font-semibold">Адрес</h4>
                 <p className="text-zinc-200 text-lg md:text-xl font-medium">г. Симферополь, ул. Прокофьева, 1</p>
                 <p className="text-zinc-500 text-sm mt-1 mb-3">Торговый центр "Прокофьев"</p>
                 <motion.a 
+                  whileHover={{ x: 5 }}
                   href="https://yandex.com/maps/org/prokofyev/131090626273/?ll=33.349477%2C45.203916&z=16"
                   target="_blank"
                   rel="noreferrer"
-                  whileHover={{ x: 5 }}
                   className="text-[#E44136] hover:text-[#ff5c52] text-sm font-medium inline-flex items-center gap-2 transition-colors"
                 >
                   Открыть в Яндекс Картах
@@ -534,9 +483,12 @@ function ContactsPage() {
             </div>
 
             <div className="flex items-start gap-6 group">
-              <div className="w-16 h-16 rounded-full bg-white/5 border border-white/10 flex items-center justify-center shrink-0 group-hover:bg-white/10 group-hover:scale-105 transition-all duration-300">
+              <motion.div 
+                whileHover={{ scale: 1.1, rotate: 5 }} 
+                className="w-16 h-16 rounded-full bg-white/5 border border-white/10 flex items-center justify-center shrink-0 hover:bg-white/10 transition-colors"
+              >
                 <Clock size={24} className="text-zinc-300" />
-              </div>
+              </motion.div>
               <div className="pt-2">
                 <h4 className="text-xs uppercase tracking-widest text-zinc-500 mb-2 font-semibold">Время работы</h4>
                 <p className="text-zinc-200 text-lg md:text-xl font-medium font-mono">08:00 — 22:00</p>
@@ -545,18 +497,20 @@ function ContactsPage() {
             </div>
 
             <div className="flex items-start gap-6 group">
-              <div className="w-16 h-16 rounded-full bg-white/5 border border-white/10 flex items-center justify-center shrink-0 group-hover:bg-white/10 group-hover:scale-105 transition-all duration-300">
+              <motion.div 
+                whileHover={{ scale: 1.1, rotate: 5 }} 
+                className="w-16 h-16 rounded-full bg-white/5 border border-white/10 flex items-center justify-center shrink-0 hover:bg-white/10 transition-colors"
+              >
                 <Phone size={24} className="text-zinc-300" />
-              </div>
+              </motion.div>
               <div className="pt-2">
                 <h4 className="text-xs uppercase tracking-widest text-zinc-500 mb-2 font-semibold">Телефон</h4>
-                <motion.a 
+                <a 
                   href="tel:+79990000000"
-                  whileHover={{ scale: 1.05, originX: 0 }}
-                  className="text-zinc-200 hover:text-white text-lg md:text-xl font-medium inline-flex items-center gap-2 transition-transform font-mono"
+                  className="text-zinc-200 hover:text-white text-lg md:text-xl font-medium inline-flex items-center gap-2 transition-colors font-mono"
                 >
                   +7 (999) 000-00-00
-                </motion.a>
+                </a>
                 <p className="text-zinc-500 text-sm mt-1">Звоните для бронирования</p>
               </div>
             </div>

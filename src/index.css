@@ -1,8 +1,8 @@
 @import "tailwindcss";
 
 @theme {
-  --font-sans: "Outfit", "Montserrat", sans-serif;
-  --font-serif: "Montserrat", sans-serif;
+  --font-sans: "Satoshi", "Geist", sans-serif;
+  --font-serif: "Cabinet Grotesk", sans-serif;
   
   --color-brand: #E44136; /* Using a distinctive accent */
   --color-zinc-950: #09090b;
