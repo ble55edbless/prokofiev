@@ -6,6 +6,9 @@ import { MapPin, Clock, MagnifyingGlass, Coffee, CaretUp, Phone, List, X } from 
 import { fetchMenuData, MenuItem } from './utils/api';
 import { cn } from './utils/cn';
 
+// Кастомная плавная анимация для framer-motion
+const smoothEase = [0.22, 1, 0.36, 1] as const;
+
 function Navbar() {
   const { scrollY } = useScroll();
   const [isScrolled, setIsScrolled] = useState(false);
@@ -38,11 +41,11 @@ function Navbar() {
       <motion.nav
         initial={{ y: -100 }}
         animate={{ y: 0 }}
-        transition={{ type: 'spring', stiffness: 100, damping: 20 }}
+        transition={{ type: 'spring', stiffness: 80, damping: 15 }}
         className={cn(
-          "fixed top-0 inset-x-0 z-[60] transition-all duration-300",
+          "fixed top-0 inset-x-0 z-[60] transition-all duration-500",
           isScrolled && !isMobileMenuOpen 
-            ? "py-4 bg-white/80 backdrop-blur-md border-b border-zinc-200/50" 
+            ? "py-4 bg-white/80 backdrop-blur-xl border-b border-zinc-200/50" 
             : "py-4 md:py-8"
         )}
       >
@@ -63,7 +66,8 @@ function Navbar() {
                 initial={{ opacity: 0, scale: 0.9, y: -20 }}
                 animate={{ opacity: 1, scale: 1, y: 0 }}
                 exit={{ opacity: 0, scale: 0.9, y: -20 }}
-                className="hidden md:flex items-center gap-2 p-1.5 rounded-full bg-white/70 backdrop-blur-md border border-white/20 shadow-sm"
+                transition={{ duration: 0.4, ease: smoothEase }}
+                className="hidden md:flex items-center gap-2 p-1.5 rounded-full bg-white/70 backdrop-blur-md border border-zinc-200/50 shadow-[0_8px_30px_rgb(0,0,0,0.04)]"
               >
                 {[
                   { name: 'Главная', path: '/' },
@@ -72,13 +76,13 @@ function Navbar() {
                 ].map((item) => {
                   const isActive = location.pathname === item.path;
                   return (
-                    <motion.div key={item.path} whileHover={{ scale: 1.05, y: -2 }} whileTap={{ scale: 0.95 }}>
+                    <motion.div key={item.path} whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.95 }}>
                       <Link
                         to={item.path}
                         className={cn(
                           "px-6 py-2 rounded-full text-sm font-medium transition-colors block",
                           isActive 
-                            ? "bg-zinc-950 text-white shadow-md hover:bg-zinc-800" 
+                            ? "bg-zinc-950 text-white shadow-md" 
                             : "text-zinc-600 hover:text-zinc-950 hover:bg-zinc-100"
                         )}
                       >
@@ -101,7 +105,6 @@ function Navbar() {
             {isMobileMenuOpen ? <X size={28} /> : <List size={28} />}
           </button>
 
-          {/* Space on the right to keep logo left-aligned properly in flex-between */}
           <div className="hidden md:flex w-[100px] justify-end"></div>
         </div>
       </motion.nav>
@@ -112,7 +115,7 @@ function Navbar() {
             initial={{ opacity: 0, y: "-100%" }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: "-100%" }}
-            transition={{ type: "spring", damping: 25, stiffness: 200 }}
+            transition={{ duration: 0.5, ease: smoothEase }}
             className="fixed inset-0 z-[55] bg-white flex flex-col items-center justify-center pt-20 pb-10"
           >
             <div className="flex flex-col gap-8 items-center text-center w-full px-6">
@@ -125,11 +128,9 @@ function Navbar() {
                 return (
                   <motion.div
                     key={item.path}
-                    initial={{ opacity: 0, y: 20 }}
+                    initial={{ opacity: 0, y: 30 }}
                     animate={{ opacity: 1, y: 0 }}
-                    whileHover={{ scale: 1.05 }}
-                    whileTap={{ scale: 0.95 }}
-                    transition={{ delay: 0.1 + i * 0.1 }}
+                    transition={{ duration: 0.5, delay: 0.1 + i * 0.1, ease: smoothEase }}
                     className="w-full"
                   >
                     <Link
@@ -149,7 +150,7 @@ function Navbar() {
             <motion.div 
               initial={{ opacity: 0 }} 
               animate={{ opacity: 1 }} 
-              transition={{ delay: 0.5 }}
+              transition={{ delay: 0.4, duration: 0.5 }}
               className="mt-auto flex flex-col items-center gap-4 text-zinc-500"
             >
               <a href="tel:+79990000000" className="text-zinc-950 font-mono text-xl">+7 (999) 000-00-00</a>
@@ -164,30 +165,45 @@ function Navbar() {
 
 function Hero() {
   const navigate = useNavigate();
+  
+  const currentHour = new Date().getHours();
+  const isOpen = currentHour >= 8 && currentHour < 22;
 
   return (
     <motion.section 
-      initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
+      initial={{ opacity: 0 }} 
+      animate={{ opacity: 1 }} 
+      exit={{ opacity: 0, transition: { duration: 0.3 } }}
       className="relative min-h-[100dvh] flex items-center justify-center overflow-hidden bg-[#f9fafb] pt-20"
     >
       <div className="absolute inset-0 pointer-events-none">
-        <div className="absolute top-1/4 left-1/4 w-[40vw] h-[40vw] bg-[#E44136]/5 rounded-full blur-3xl" />
-        <div className="absolute bottom-1/4 right-1/4 w-[30vw] h-[30vw] bg-[#E44136]/10 rounded-full blur-3xl" />
+        <motion.div 
+          animate={{ scale: [1, 1.05, 1], opacity: [0.5, 0.8, 0.5] }}
+          transition={{ duration: 8, repeat: Infinity, ease: "easeInOut" }}
+          className="absolute top-1/4 left-1/4 w-[40vw] h-[40vw] bg-[#E44136]/5 rounded-full blur-3xl" 
+        />
+        <motion.div 
+          animate={{ scale: [1, 1.1, 1], opacity: [0.3, 0.6, 0.3] }}
+          transition={{ duration: 10, repeat: Infinity, ease: "easeInOut", delay: 1 }}
+          className="absolute bottom-1/4 right-1/4 w-[30vw] h-[30vw] bg-[#E44136]/10 rounded-full blur-3xl" 
+        />
       </div>
 
       <div className="max-w-7xl mx-auto px-4 md:px-8 w-full grid grid-cols-1 md:grid-cols-2 gap-8 md:gap-12 items-center pt-8 pb-16 md:py-0">
         <motion.div
-          initial={{ opacity: 0, x: -50 }}
-          animate={{ opacity: 1, x: 0 }}
-          transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
+          initial={{ opacity: 0, y: 40 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.8, ease: smoothEase }}
           className="flex flex-col gap-5 md:gap-6 z-10"
         >
-          <div className="inline-flex items-center gap-3 px-4 py-2 rounded-full bg-white border border-zinc-200 w-fit diffusion-shadow shadow-sm">
+          <div className="inline-flex items-center gap-3 px-4 py-2 rounded-full bg-white border border-zinc-200 w-fit shadow-[0_8px_30px_rgb(0,0,0,0.04)]">
             <span className="relative flex h-2.5 w-2.5">
-              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
-              <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-emerald-500"></span>
+              <span className={cn("animate-ping absolute inline-flex h-full w-full rounded-full opacity-75", isOpen ? "bg-emerald-400" : "bg-red-400")}></span>
+              <span className={cn("relative inline-flex rounded-full h-2.5 w-2.5", isOpen ? "bg-emerald-500" : "bg-red-500")}></span>
             </span>
-            <span className="text-xs sm:text-sm font-medium text-zinc-600">Открыты с 08:00 до 22:00</span>
+            <span className="text-xs sm:text-sm font-medium text-zinc-600">
+              {isOpen ? "Открыты с 08:00 до 22:00" : "Закрыто до 08:00"}
+            </span>
           </div>
           
           <h1 className="text-[3.5rem] sm:text-6xl md:text-7xl lg:text-[5.5rem] font-bold tracking-tighter leading-[0.95] text-zinc-950">
@@ -200,10 +216,11 @@ function Hero() {
 
           <div className="flex flex-wrap items-center gap-4 mt-4 md:mt-6 relative z-20">
             <motion.button
-              whileHover={{ scale: 1.05, y: -4 }}
+              whileHover={{ scale: 1.05, y: -2 }}
               whileTap={{ scale: 0.95 }}
+              transition={{ type: "spring", stiffness: 400, damping: 25 }}
               onClick={() => navigate('/menu')}
-              className="w-full sm:w-auto px-8 py-4 bg-zinc-950 text-white rounded-full font-medium transition-colors hover:bg-zinc-800 shadow-xl shadow-zinc-950/20 flex items-center justify-center gap-2"
+              className="w-full sm:w-auto px-8 py-4 bg-zinc-950 text-white rounded-full font-medium transition-colors hover:bg-zinc-800 shadow-[0_15px_30px_-10px_rgba(0,0,0,0.4)] flex items-center justify-center gap-2"
             >
               Смотреть меню
               <Coffee weight="bold" />
@@ -212,17 +229,19 @@ function Hero() {
         </motion.div>
 
         <motion.div
-          initial={{ opacity: 0, scale: 0.95 }}
-          animate={{ opacity: 1, scale: 1 }}
-          transition={{ duration: 1, delay: 0.2, ease: [0.16, 1, 0.3, 1] }}
-          className="relative aspect-[4/3] sm:aspect-square md:aspect-square rounded-[2rem] md:rounded-[2.5rem] overflow-hidden group w-full"
+          initial={{ opacity: 0, scale: 0.9, rotate: -2 }}
+          animate={{ opacity: 1, scale: 1, rotate: 0 }}
+          transition={{ duration: 1.2, delay: 0.1, ease: smoothEase }}
+          className="relative aspect-[4/3] sm:aspect-square md:aspect-square rounded-[2rem] md:rounded-[2.5rem] overflow-hidden group w-full shadow-2xl shadow-zinc-200/50"
         >
-          <img 
+          <motion.img 
+            whileHover={{ scale: 1.05 }}
+            transition={{ duration: 0.8, ease: smoothEase }}
             src="https://images.unsplash.com/photo-1497935586351-b67a49e012bf?ixlib=rb-4.0.3&auto=format&fit=crop&w=1000&q=80" 
             alt="Интерьер кафе" 
-            className="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition-transform duration-[2s] ease-out"
+            className="absolute inset-0 w-full h-full object-cover"
           />
-          <div className="absolute inset-0 bg-zinc-950/10 mix-blend-multiply" />
+          <div className="absolute inset-0 bg-zinc-950/5 mix-blend-multiply pointer-events-none" />
         </motion.div>
       </div>
     </motion.section>
@@ -256,7 +275,7 @@ function MenuPage() {
 
   const fuse = useMemo(() => new Fuse(menu, {
     keys: ['name'],
-    threshold: 0.4, // Allows a reasonable amount of typos
+    threshold: 0.4,
     distance: 100,
     ignoreLocation: true,
   }), [menu]);
@@ -273,7 +292,6 @@ function MenuPage() {
 
   const suggestions = useMemo(() => {
     if (!search.trim()) return [];
-    // Get top 5 unique names for suggestions
     const uniqueNames = Array.from(new Set(searchResults.map((item) => item.name))).slice(0, 5);
     return uniqueNames as string[];
   }, [search, searchResults]);
@@ -289,15 +307,31 @@ function MenuPage() {
 
   return (
     <motion.section 
-      initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -20 }}
+      initial={{ opacity: 0, y: 20 }} 
+      animate={{ opacity: 1, y: 0 }} 
+      exit={{ opacity: 0, y: -20, transition: { duration: 0.3 } }}
+      transition={{ duration: 0.6, ease: smoothEase }}
       className="py-32 bg-white min-h-[100dvh]"
     >
       <div className="max-w-7xl mx-auto px-4 md:px-8 flex flex-col items-center">
         <div className="flex flex-col items-center text-center mb-12 w-full pt-10">
-          <h2 className="text-4xl md:text-6xl font-bold tracking-tighter mb-4">Наше меню</h2>
-          <p className="text-zinc-500 text-lg max-w-[50ch] mb-8">Тщательно отобранные ингредиенты и любовь к своему делу в каждой позиции.</p>
+          <motion.h2 
+            initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5, delay: 0.1 }}
+            className="text-4xl md:text-6xl font-bold tracking-tighter mb-4"
+          >
+            Наше меню
+          </motion.h2>
+          <motion.p 
+            initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5, delay: 0.2 }}
+            className="text-zinc-500 text-lg max-w-[50ch] mb-8"
+          >
+            Тщательно отобранные ингредиенты и любовь к своему делу в каждой позиции.
+          </motion.p>
           
-          <div ref={searchRef} className="relative w-full md:w-96 max-w-full z-40">
+          <motion.div 
+            initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5, delay: 0.3 }}
+            ref={searchRef} className="relative w-full md:w-96 max-w-full z-40"
+          >
             <MagnifyingGlass className="absolute left-4 top-1/2 -translate-y-1/2 text-zinc-400" size={20} />
             <input 
               type="text"
@@ -305,15 +339,15 @@ function MenuPage() {
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               onFocus={() => setIsSearchFocused(true)}
-              className="w-full pl-12 pr-4 py-4 rounded-full bg-zinc-50 border border-zinc-200 focus:outline-none focus:ring-2 focus:ring-[#E44136]/20 focus:border-[#E44136] transition-all"
+              className="w-full pl-12 pr-4 py-4 rounded-full bg-zinc-50 border border-zinc-200 focus:outline-none focus:ring-2 focus:ring-[#E44136]/20 focus:border-[#E44136] transition-all shadow-[0_8px_30px_rgb(0,0,0,0.04)]"
             />
             
             <AnimatePresence>
               {isSearchFocused && search.trim() && suggestions.length > 0 && (
                 <motion.div
-                  initial={{ opacity: 0, y: 10, scale: 0.95 }}
+                  initial={{ opacity: 0, y: 10, scale: 0.98 }}
                   animate={{ opacity: 1, y: 0, scale: 1 }}
-                  exit={{ opacity: 0, y: 10, scale: 0.95 }}
+                  exit={{ opacity: 0, y: 10, scale: 0.98 }}
                   transition={{ duration: 0.2 }}
                   className="absolute top-full left-0 right-0 mt-2 bg-white rounded-2xl shadow-xl border border-zinc-100 overflow-hidden"
                 >
@@ -338,11 +372,14 @@ function MenuPage() {
                 </motion.div>
               )}
             </AnimatePresence>
-          </div>
+          </motion.div>
         </div>
 
         {/* Section Tabs */}
-        <div className="flex overflow-x-auto pb-4 mb-16 scrollbar-hide gap-3 w-full justify-start md:justify-center px-2 z-20 relative">
+        <motion.div 
+          initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.5, delay: 0.4 }}
+          className="flex overflow-x-auto pb-4 mb-16 scrollbar-hide gap-3 w-full justify-start md:justify-center px-2 z-20 relative"
+        >
           {sections.map(section => (
             <motion.button
               whileHover={{ scale: 1.05 }}
@@ -352,14 +389,14 @@ function MenuPage() {
               className={cn(
                 "px-6 py-3 rounded-full whitespace-nowrap text-sm font-medium transition-colors shrink-0",
                 activeSection === section 
-                  ? "bg-zinc-950 text-white shadow-md hover:bg-zinc-800" 
-                  : "bg-zinc-50 text-zinc-600 hover:bg-zinc-200 border border-zinc-200/50 hover:shadow-sm"
+                  ? "bg-zinc-950 text-white shadow-[0_8px_30px_rgb(0,0,0,0.12)]" 
+                  : "bg-zinc-50 text-zinc-600 hover:bg-zinc-100 border border-zinc-200/80"
               )}
             >
               {section}
             </motion.button>
           ))}
-        </div>
+        </motion.div>
 
         <div className="w-full">
           {isLoading ? (
@@ -370,7 +407,7 @@ function MenuPage() {
             </div>
           ) : filteredMenu.length === 0 ? (
             <motion.div 
-              initial={{ opacity: 0 }} animate={{ opacity: 1 }}
+              initial={{ opacity: 0, scale: 0.95 }} animate={{ opacity: 1, scale: 1 }}
               className="py-32 flex flex-col items-center justify-center text-center text-zinc-500 bg-zinc-50 rounded-[2.5rem] border border-zinc-100 w-full"
             >
               <MagnifyingGlass size={48} className="text-zinc-300 mb-4" />
@@ -379,13 +416,13 @@ function MenuPage() {
             </motion.div>
           ) : (
             <div className="flex flex-col gap-24 w-full">
-              {Object.entries(groupedBySubcategory).map(([subcat, items], idx) => (
+              {Object.entries(groupedBySubcategory).map(([subcat, items]) => (
                 <motion.div 
                   key={subcat}
-                  initial={{ opacity: 0, y: 20 }}
+                  initial={{ opacity: 0, y: 30 }}
                   whileInView={{ opacity: 1, y: 0 }}
                   viewport={{ once: true, margin: "-100px" }}
-                  transition={{ duration: 0.5, delay: idx * 0.1 }}
+                  transition={{ duration: 0.6, ease: smoothEase }}
                   className="w-full"
                 >
                   {subcat !== 'main' && (
@@ -395,11 +432,12 @@ function MenuPage() {
                     {items.map((item, itemIdx) => (
                       <motion.div
                         key={item.id}
-                        initial={{ opacity: 0, scale: 0.95 }}
-                        whileInView={{ opacity: 1, scale: 1, transition: { duration: 0.4, delay: itemIdx * 0.05 } }}
-                        whileHover={{ y: -5, scale: 1.02, transition: { duration: 0.2 } }}
+                        initial={{ opacity: 0, scale: 0.95, y: 20 }}
+                        whileInView={{ opacity: 1, scale: 1, y: 0 }}
                         viewport={{ once: true }}
-                        className="group p-5 sm:p-6 md:p-8 rounded-[2rem] md:rounded-[2.5rem] bg-white border border-slate-200/50 hover:border-zinc-300 hover:shadow-xl hover:shadow-zinc-950/5 transition-all duration-300 diffusion-shadow flex flex-col justify-between h-full"
+                        transition={{ duration: 0.5, delay: itemIdx * 0.05, ease: smoothEase }}
+                        whileHover={{ y: -8, scale: 1.02 }}
+                        className="group p-5 sm:p-6 md:p-8 rounded-[2rem] md:rounded-[2.5rem] bg-white border border-slate-200/50 hover:border-zinc-300 hover:shadow-[0_20px_40px_-15px_rgba(0,0,0,0.08)] transition-all duration-300 flex flex-col justify-between h-full"
                       >
                         <div className="flex gap-4 sm:gap-5 items-start">
                           {item.photo && (
@@ -443,17 +481,20 @@ function MenuPage() {
 function ContactsPage() {
   return (
     <motion.section 
-      initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -20 }}
+      initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0, transition: { duration: 0.3 } }}
+      transition={{ duration: 0.6 }}
       className="py-32 bg-zinc-950 text-white min-h-[100dvh] flex items-center relative overflow-hidden"
     >
       <div className="absolute top-0 inset-x-0 h-px bg-gradient-to-r from-transparent via-white/10 to-transparent" />
       
       <div className="max-w-7xl mx-auto px-4 md:px-8 w-full grid grid-cols-1 lg:grid-cols-2 gap-10 lg:gap-16 items-center pt-24 md:pt-10 pb-20 md:pb-0">
-        <div>
+        <motion.div 
+          initial={{ opacity: 0, x: -30 }} animate={{ opacity: 1, x: 0 }} transition={{ duration: 0.8, ease: smoothEase }}
+        >
           <h2 className="text-5xl md:text-7xl font-bold tracking-tighter mb-10 md:mb-16 leading-none">Ждем вас<br/>в гости</h2>
           
           <div className="flex flex-col gap-8 md:gap-10">
-            <div className="flex items-start gap-6 group">
+            <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.2, duration: 0.6 }} className="flex items-start gap-6 group">
               <motion.div 
                 whileHover={{ scale: 1.1, rotate: 5 }} 
                 className="w-16 h-16 rounded-full bg-white/5 border border-white/10 flex items-center justify-center shrink-0 hover:bg-white/10 transition-colors"
@@ -472,17 +513,12 @@ function ContactsPage() {
                   className="text-[#E44136] hover:text-[#ff5c52] text-sm font-medium inline-flex items-center gap-2 transition-colors"
                 >
                   Открыть в Яндекс Картах
-                  <motion.span
-                    animate={{ x: [0, 5, 0] }}
-                    transition={{ repeat: Infinity, duration: 1.5, ease: "easeInOut" }}
-                  >
-                    →
-                  </motion.span>
+                  <motion.span animate={{ x: [0, 5, 0] }} transition={{ repeat: Infinity, duration: 1.5, ease: "easeInOut" }}>→</motion.span>
                 </motion.a>
               </div>
-            </div>
+            </motion.div>
 
-            <div className="flex items-start gap-6 group">
+            <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.3, duration: 0.6 }} className="flex items-start gap-6 group">
               <motion.div 
                 whileHover={{ scale: 1.1, rotate: 5 }} 
                 className="w-16 h-16 rounded-full bg-white/5 border border-white/10 flex items-center justify-center shrink-0 hover:bg-white/10 transition-colors"
@@ -494,9 +530,9 @@ function ContactsPage() {
                 <p className="text-zinc-200 text-lg md:text-xl font-medium font-mono">08:00 — 22:00</p>
                 <p className="text-zinc-500 text-sm mt-1">Без выходных</p>
               </div>
-            </div>
+            </motion.div>
 
-            <div className="flex items-start gap-6 group">
+            <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.4, duration: 0.6 }} className="flex items-start gap-6 group">
               <motion.div 
                 whileHover={{ scale: 1.1, rotate: 5 }} 
                 className="w-16 h-16 rounded-full bg-white/5 border border-white/10 flex items-center justify-center shrink-0 hover:bg-white/10 transition-colors"
@@ -513,16 +549,15 @@ function ContactsPage() {
                 </a>
                 <p className="text-zinc-500 text-sm mt-1">Звоните для бронирования</p>
               </div>
-            </div>
+            </motion.div>
           </div>
-        </div>
+        </motion.div>
 
         <motion.div 
-          initial={{ opacity: 0, scale: 0.95 }}
-          whileInView={{ opacity: 1, scale: 1 }}
-          viewport={{ once: true }}
-          transition={{ duration: 1 }}
-          className="relative aspect-[4/3] sm:aspect-square md:aspect-[4/3] w-full rounded-[2rem] md:rounded-[2.5rem] overflow-hidden bg-zinc-900 border border-white/10"
+          initial={{ opacity: 0, scale: 0.9, rotate: 2 }}
+          animate={{ opacity: 1, scale: 1, rotate: 0 }}
+          transition={{ duration: 1.2, delay: 0.2, ease: smoothEase }}
+          className="relative aspect-[4/3] sm:aspect-square md:aspect-[4/3] w-full rounded-[2rem] md:rounded-[2.5rem] overflow-hidden bg-zinc-900 border border-white/10 shadow-2xl"
         >
           <iframe 
             src="https://yandex.ru/map-widget/v1/?ll=33.349477%2C45.203916&mode=search&oid=131090626273&ol=biz&z=16" 
@@ -623,18 +658,15 @@ export function App() {
   const location = useLocation();
 
   useEffect(() => {
-    // "При переключении в навигации переносить автоматически в начало страницы"
     window.scrollTo(0, 0);
   }, [location.pathname]);
 
   useEffect(() => {
-    // Basic anti-copy protection
     const handleContextMenu = (e: MouseEvent) => {
       e.preventDefault();
     };
 
     const handleKeyDown = (e: KeyboardEvent) => {
-      // Prevent F12, Ctrl+Shift+I, Ctrl+Shift+J, Ctrl+U
       if (
         e.key === 'F12' ||
         (e.ctrlKey && e.shiftKey && (e.key === 'I' || e.key === 'i')) ||
